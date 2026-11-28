@@ -6,8 +6,13 @@ use App\Http\Controllers\Guest\FoodController as GuestFoodController;
 use App\Http\Controllers\Guest\MemberController as GuestMemberController;
 use App\Http\Controllers\Guest\StationController as GuestStationController;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Admin\Employees\Index as EmployeesIndex;
+use App\Livewire\Admin\LoyaltySettings\Index as LoyaltySettingsIndex;
+use App\Livewire\Admin\Members\Index as MembersIndex;
+use App\Livewire\Admin\Members\Show as MembersShow;
 use App\Livewire\Admin\PlaystationTypes\Index as PlaystationTypesIndex;
 use App\Livewire\Admin\RentalPricing\Index as RentalPricingIndex;
+use App\Livewire\Admin\Rewards\Index as RewardsIndex;
 use App\Livewire\Admin\Stations\Index as StationsIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +32,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('stations', StationsIndex::class)->name('stations');
         Route::get('playstation-types', PlaystationTypesIndex::class)->name('playstation-types');
         Route::get('rental-pricing', RentalPricingIndex::class)->name('rental-pricing');
+
+        Route::get('members', MembersIndex::class)->name('members');
+        Route::get('members/{member}', MembersShow::class)->whereNumber('member')->name('members.show');
+        Route::get('employees', EmployeesIndex::class)->name('employees');
+        Route::get('loyalty-settings', LoyaltySettingsIndex::class)->name('loyalty-settings');
+        Route::get('rewards', RewardsIndex::class)->name('rewards');
     });
 });
 

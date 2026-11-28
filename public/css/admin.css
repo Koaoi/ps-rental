@@ -248,3 +248,22 @@ th.num .th-sort { flex-direction: row-reverse; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; border: 0; padding: 24px; }
   .qr-svg svg { width: 360px; height: 360px; }
 }
+
+
+/* ---------- Langkah 3.3: detail member, pegawai, pengaturan poin ---------- */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.detail-head { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 8px 22px; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 500; }
+.balance { text-align: right; }
+.balance-value { font-size: 44px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.points-plus { color: var(--ok); font-weight: 600; }
+.points-minus { color: var(--bad); font-weight: 600; }
+.alert-info { background: var(--info-bg); color: var(--info); }
+.num-input { width: 130px; text-align: right; margin-left: auto; font-variant-numeric: tabular-nums; }
+.rules { display: grid; gap: 8px; color: var(--muted); max-width: 70ch; }
+.rules strong { color: var(--text); }
+.page-head .small { margin-bottom: 4px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } .balance { text-align: left; } }

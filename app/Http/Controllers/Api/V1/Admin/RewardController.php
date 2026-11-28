@@ -7,11 +7,11 @@ use App\Http\Requests\Api\V1\Admin\StoreRewardRequest;
 use App\Http\Requests\Api\V1\Admin\UpdateRewardRequest;
 use App\Http\Resources\Api\V1\RewardSettingResource;
 use App\Models\RewardSetting;
-use App\Services\ActivityLogger;
+use App\Services\RewardService;
 
 class RewardController extends Controller
 {
-    public function __construct(private ActivityLogger $log) {}
+    public function __construct(private RewardService $rewards) {}
 
     public function index()
     {
@@ -22,16 +22,14 @@ class RewardController extends Controller
 
     public function store(StoreRewardRequest $request)
     {
-        $reward = RewardSetting::create($request->validated());
-        $this->log->record('reward.created', $reward, ['name' => $reward->name], $request->user());
+        $reward = $this->rewards->create($request->validated(), $request->user());
 
         return new RewardSettingResource($reward->refresh()->load('type'));
     }
 
     public function update(UpdateRewardRequest $request, RewardSetting $reward)
     {
-        $reward->update($request->validated());
-        $this->log->record('reward.updated', $reward, $reward->getChanges(), $request->user());
+        $reward = $this->rewards->update($reward, $request->validated(), $request->user());
 
         return new RewardSettingResource($reward->load('type'));
     }

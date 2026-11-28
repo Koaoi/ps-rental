@@ -1,240 +1,138 @@
 @use('App\Support\Format')
 @use('App\Enums\StationStatus')
 
-<div>
+<div wire:poll.10s.visible>
     <div class="page-head">
         <div>
-            <h1>Station</h1>
-            <p class="muted">Kelola unit PlayStation, harga khusus, dan QR Code pelanggan.</p>
+            <h1>Dashboard</h1>
+            <p class="muted">{{ now()->translatedFormat('l, j F Y') }}</p>
         </div>
-        <button type="button" class="btn btn-primary" wire:click="openCreate">Tambah station</button>
+        <button type="button" class="btn" wire:click="refreshNow" wire:loading.attr="disabled" wire:target="refreshNow">
+            Muat ulang
+        </button>
     </div>
 
-    <section class="card">
-        <div class="toolbar">
-            <input type="search" class="input toolbar-search" placeholder="Cari nama station"
-                   wire:model.live.debounce.300ms="search" aria-label="Cari station">
+    <div class="grid-stats">
+        <x-admin.stat label="Pendapatan hari ini" :value="Format::rupiah($summary['revenue_total'])"
+            :hint="'Rental '.Format::rupiah($summary['revenue_rental']).' | F&B '.Format::rupiah($summary['revenue_food'])" />
 
-            <select class="select" wire:model.live="statusFilter" aria-label="Filter status">
-                <option value="">Semua status</option>
-                <option value="available">Tersedia</option>
-                <option value="occupied">Dipakai</option>
-                <option value="maintenance">Perawatan</option>
-            </select>
+        <x-admin.stat label="Transaksi hari ini" :value="Format::number($summary['transactions_total'])"
+            :hint="$summary['transactions_rental'].' rental | '.$summary['transactions_food'].' F&B'" />
 
-            <select class="select" wire:model.live="typeFilter" aria-label="Filter tipe">
-                <option value="">Semua tipe</option>
-                @foreach ($allTypes as $type)
-                    <option value="{{ $type->id }}">{{ $type->name }}</option>
-                @endforeach
-            </select>
+        <x-admin.stat label="Station dipakai" :value="Format::number($summary['stations_occupied'])"
+            :hint="'dari '.$summary['stations_total'].' station'" />
 
-            @if ($search !== '' || $statusFilter !== '' || $typeFilter !== '')
-                <button type="button" class="btn btn-quiet" wire:click="resetFilters">Hapus filter</button>
-            @endif
-        </div>
+        <x-admin.stat label="Station tersedia" :value="Format::number($summary['stations_available'])"
+            :hint="$summary['stations_maintenance'].' dalam perawatan'" />
 
-        <div class="table-area">
-            <x-admin.table-skeleton wire:loading.delay wire:target="search,statusFilter,typeFilter,perPage,sortBy,gotoPage,nextPage,previousPage,resetFilters" />
+        <x-admin.stat label="Sesi aktif" :value="Format::number($summary['sessions_active'])"
+            :hint="$summary['next_ending'] ? 'Berikutnya selesai: '.$summary['next_ending'] : 'Tidak ada sesi berjalan'" />
 
-            <div class="table-wrap">
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <x-admin.sort-th field="name" label="Station" :sort="$sort" />
-                        <x-admin.sort-th field="type" label="Tipe" :sort="$sort" />
-                        <x-admin.sort-th field="status" label="Status" :sort="$sort" />
-                        <th class="num">Harga per jam</th>
-                        <x-admin.sort-th field="created_at" label="Dibuat" :sort="$sort" />
-                        <th class="num">Aksi</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @forelse ($stations as $st)
-                        @php($price = $st->hourlyPrice())
-                        <tr wire:key="station-{{ $st->id }}">
-                            <td><strong>{{ $st->name }}</strong></td>
-                            <td class="muted">{{ $st->type->name }}</td>
-                            <td>
-                                @if ($st->activeSession)
-                                    <x-admin.badge tone="info">Dipakai</x-admin.badge>
-                                @elseif ($st->liveHold)
-                                    <x-admin.badge tone="warn">Menunggu pembayaran</x-admin.badge>
-                                @elseif ($st->status === StationStatus::Maintenance)
-                                    <x-admin.badge>Perawatan</x-admin.badge>
-                                @else
-                                    <x-admin.badge tone="ok">Tersedia</x-admin.badge>
-                                @endif
-                            </td>
-                            <td class="num">
-                                @if ($price !== null)
-                                    {{ Format::rupiah($price) }}
-                                    @if ($st->hourly_price_override !== null)
-                                        <span class="muted small">(khusus)</span>
-                                    @endif
-                                @else
-                                    <span class="muted">Belum diatur</span>
-                                @endif
-                            </td>
-                            <td class="muted">{{ $st->created_at->translatedFormat('j M Y') }}</td>
-                            <td class="num">
-                                <div class="row-actions">
-                                    <button type="button" class="btn btn-quiet btn-sm" wire:click="openEdit({{ $st->id }})">Ubah</button>
-                                    <button type="button" class="btn btn-quiet btn-sm" wire:click="showQr({{ $st->id }})">QR</button>
-                                    <button type="button" class="btn btn-quiet btn-sm text-bad"
-                                            x-on:click="$store.confirm.ask({
-                                                title: 'Hapus station',
-                                                message: @js('Station '.$st->name.' akan dihapus dan QR Code-nya dinonaktifkan. Riwayat transaksi tetap tersimpan.'),
-                                                confirmLabel: 'Hapus',
-                                                danger: true,
-                                                onConfirm: () => $wire.delete({{ $st->id }})
-                                            })">Hapus</button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6">
-                                <div class="empty">
-                                    @if ($search !== '' || $statusFilter !== '' || $typeFilter !== '')
-                                        Tidak ada station yang cocok dengan filter.
-                                    @else
-                                        Belum ada station. Klik "Tambah station" untuk memulai.
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <x-admin.stat label="Total member" :value="Format::number($summary['members_total'])"
+            :hint="$summary['members_today'].' baru hari ini'" />
 
-        <x-admin.table-footer :rows="$stations" />
-    </section>
+        <x-admin.stat label="Antrean pesanan" :value="Format::number($summary['food_queue'])"
+            :hint="$summary['food_completed_today'].' selesai hari ini'" />
 
-    {{-- Modal tambah/ubah --}}
-    @if ($showForm)
-        <x-admin.modal :title="$editingId ? 'Ubah station' : 'Tambah station'">
-            <form wire:submit="save" class="form" novalidate>
-                @error('station')
-                    <div class="alert alert-bad">{{ $message }}</div>
-                @enderror
+        <x-admin.stat label="Perlu ditinjau" :value="Format::number($summary['needs_review'])"
+            :tone="$summary['needs_review'] > 0 ? 'warn' : null"
+            :hint="$summary['needs_review'] > 0 ? 'Pembayaran butuh penanganan manual' : 'Tidak ada pembayaran bermasalah'" />
+    </div>
 
-                @if ($editingLocked)
-                    <div class="alert alert-warn">
-                        Station sedang dipakai atau ditahan untuk pembayaran. Status dan jenis PlayStation tidak dapat diubah sekarang.
-                    </div>
-                @endif
-
-                <div class="field">
-                    <label for="f-name">Nama station</label>
-                    <input id="f-name" type="text" class="input @error('name') is-invalid @enderror" wire:model="name"
-                           maxlength="80" placeholder="Contoh: PS5 Station 03" autocomplete="off">
-                    @error('name')<p class="field-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="field">
-                    <label for="f-type">Jenis PlayStation</label>
-                    <select id="f-type" class="select @error('playstationTypeId') is-invalid @enderror"
-                            wire:model="playstationTypeId" @disabled($editingLocked)>
-                        <option value="">Pilih jenis</option>
-                        @foreach ($typeOptions as $type)
-                            <option value="{{ $type->id }}">{{ $type->name }}</option>
+    <div class="grid-main">
+        <div class="stack">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Pendapatan</h2>
+                    <div class="segmented" role="group" aria-label="Rentang">
+                        @foreach ([7, 14, 30] as $option)
+                            <button type="button" wire:click="setDays({{ $option }})"
+                                    class="{{ $days === $option ? 'is-active' : '' }}">{{ $option }} hari</button>
                         @endforeach
-                    </select>
-                    @error('playstationTypeId')<p class="field-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="field">
-                    <label for="f-price">Harga khusus per jam (opsional)</label>
-                    <input id="f-price" type="number" inputmode="numeric" min="1" step="1"
-                           class="input @error('priceOverride') is-invalid @enderror" wire:model="priceOverride" placeholder="Kosongkan untuk memakai harga tipe">
-                    <p class="field-hint">Jika diisi, harga ini menggantikan harga tipe PlayStation hanya untuk station ini.</p>
-                    @error('priceOverride')<p class="field-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="field">
-                    <label for="f-status">Status</label>
-                    <select id="f-status" class="select" wire:model="formStatus" @disabled($editingLocked)>
-                        <option value="available">Tersedia</option>
-                        <option value="maintenance">Perawatan</option>
-                    </select>
-                    <p class="field-hint">Status "Dipakai" diatur otomatis oleh sistem saat ada sesi berjalan.</p>
-                </div>
-
-                <div class="dialog-actions">
-                    <button type="button" class="btn" wire:click="closeForm">Batal</button>
-                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
-                        <span wire:loading.remove wire:target="save">Simpan</span>
-                        <span wire:loading wire:target="save">Menyimpan...</span>
-                    </button>
-                </div>
-            </form>
-        </x-admin.modal>
-    @endif
-
-    {{-- Modal QR --}}
-    @if ($qr)
-        <x-admin.modal :title="'QR Code '.$qr['name']" close="closeQr" wide>
-            <div class="qr-layout"
-                 x-data="{
-                    copied: false,
-                    url: @js($qr['url']),
-                    file: @js($qr['file']),
-                    async copy() {
-                        try {
-                            await navigator.clipboard.writeText(this.url);
-                            this.copied = true;
-                            setTimeout(() => this.copied = false, 2000);
-                        } catch (e) {
-                            this.$refs.url.select();
-                        }
-                    },
-                    download() {
-                        const el = this.$root.querySelector('.qr-svg svg');
-                        if (!el) return;
-                        const blob = new Blob([el.outerHTML], { type: 'image/svg+xml' });
-                        const a = document.createElement('a');
-                        a.href = URL.createObjectURL(blob);
-                        a.download = this.file;
-                        a.click();
-                        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                    },
-                 }">
-                <div class="qr-card print-area">
-                    <p class="qr-title">{{ $qr['name'] }}</p>
-                    <div class="qr-svg">{!! $qr['svg'] !!}</div>
-                    <p class="qr-caption">Pindai untuk melihat sisa waktu, mengirim komplain, atau memesan makanan dan minuman.</p>
-                </div>
-
-                <div class="qr-side">
-                    <div class="field">
-                        <label for="qr-url">Tautan QR</label>
-                        <input id="qr-url" x-ref="url" type="text" class="input" readonly value="{{ $qr['url'] }}" x-on:focus="$el.select()">
-                        <p class="field-hint">Alamat dasar mengikuti APP_URL ({{ config('app.url') }}). Pastikan alamat ini bisa dibuka dari HP pelanggan sebelum QR dicetak.</p>
                     </div>
-
-                    <div class="qr-buttons">
-                        <button type="button" class="btn btn-sm" x-on:click="copy()" x-text="copied ? 'Tersalin' : 'Salin tautan'"></button>
-                        <button type="button" class="btn btn-sm" x-on:click="window.print()">Cetak</button>
-                        <button type="button" class="btn btn-sm" x-on:click="download()">Unduh SVG</button>
-                    </div>
-
-                    <div class="alert alert-warn">
-                        Membuat ulang QR membatalkan QR yang sudah dicetak. Pelanggan yang memindai QR lama akan melihat "QR tidak berlaku".
-                    </div>
-
-                    <button type="button" class="btn btn-danger btn-sm"
-                            x-on:click="$store.confirm.ask({
-                                title: 'Buat ulang QR Code',
-                                message: @js('QR lama untuk '.$qr['name'].' akan langsung tidak berlaku. Cetak ulang QR baru setelah ini.'),
-                                confirmLabel: 'Buat ulang',
-                                danger: true,
-                                onConfirm: () => $wire.regenerateQr({{ $qr['id'] }})
-                            })">Buat ulang QR</button>
                 </div>
+
+                <div wire:loading.class="is-loading" wire:target="setDays">
+                    @if (collect($chart)->sum('total') === 0)
+                        <div class="empty">Belum ada pendapatan pada rentang ini.</div>
+                    @else
+                        <x-admin.bar-chart :rows="$chart" wire:key="chart-{{ $days }}" />
+                    @endif
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2>Monitor station</h2>
+                    <span class="muted small">Diperbarui otomatis</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Station</th>
+                            <th>Tipe</th>
+                            <th>Status</th>
+                            <th class="num">Sisa waktu</th>
+                            <th class="num">Selesai</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @forelse ($stations as $st)
+                            @php
+                                $session = $st->activeSession;
+                                $endTs = $session?->ends_at->getTimestamp() ?? 0;
+                            @endphp
+                            <tr wire:key="st-{{ $st->id }}-{{ $st->status->value }}-{{ $endTs }}">
+                                <td><strong>{{ $st->name }}</strong></td>
+                                <td class="muted">{{ $st->type->name }}</td>
+                                <td>
+                                    @if ($session)
+                                        <x-admin.badge tone="info">Dipakai</x-admin.badge>
+                                    @elseif ($st->liveHold)
+                                        <x-admin.badge tone="warn">Menunggu pembayaran</x-admin.badge>
+                                    @elseif ($st->status === StationStatus::Maintenance)
+                                        <x-admin.badge>Perawatan</x-admin.badge>
+                                    @else
+                                        <x-admin.badge tone="ok">Tersedia</x-admin.badge>
+                                    @endif
+                                </td>
+                                <td class="num">
+                                    @if ($session)
+                                        <span class="timer" x-data="countdown({{ $endTs * 1000 }}, {{ $serverMs }})"
+                                              x-text="label" :class="{ 'is-urgent': left <= 300 }"></span>
+                                    @else
+                                        <span class="muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="num muted">{{ $session ? $session->ends_at->format('H:i') : '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5"><div class="empty">Belum ada station.</div></td></tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Aktivitas terbaru</h2>
             </div>
-        </x-admin.modal>
-    @endif
+
+            @forelse ($activities as $activity)
+                <div class="activity-item">
+                    <p class="activity-title">{{ $activity['label'] }}</p>
+                    @if ($activity['detail'] !== '')
+                        <p class="activity-detail">{{ $activity['detail'] }}</p>
+                    @endif
+                    <p class="activity-meta">{{ $activity['actor'] }} | {{ $activity['time'] }}</p>
+                </div>
+            @empty
+                <div class="empty">Belum ada aktivitas.</div>
+            @endforelse
+        </section>
+    </div>
 </div>
