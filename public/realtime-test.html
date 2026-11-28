@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uji Realtime Notifikasi</title>
+<script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input, textarea { width: 100%; padding: 8px; box-sizing: border-box; font-family: monospace; }
+  button { margin-top: 12px; padding: 8px 16px; }
+  #state { margin: 12px 0; font-weight: 600; }
+  pre { background: #111; color: #0f0; padding: 12px; min-height: 200px; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<h2>Uji Realtime Notifikasi (alat bantu pengembangan)</h2>
+<label>Reverb App Key (REVERB_APP_KEY di .env)</label>
+<input id="key">
+<label>Host WebSocket</label>
+<input id="host">
+<label>Port</label>
+<input id="port" value="8080">
+<label>Token Sanctum (hasil login kasir atau admin)</label>
+<textarea id="token" rows="3"></textarea>
+<button id="go">Hubungkan</button>
+<div id="state">Belum terhubung</div>
+<pre id="log"></pre>
+
+<script>
+  document.getElementById('host').value = location.hostname;
+  const logEl = document.getElementById('log');
+  const stateEl = document.getElementById('state');
+  const log = (m) => { logEl.textContent = new Date().toLocaleTimeString() + '  ' + m + '\n' + logEl.textContent; };
+  let pusher = null;
+
+  document.getElementById('go').onclick = () => {
+    if (pusher) { pusher.disconnect(); }
+    const key = document.getElementById('key').value.trim();
+    const host = document.getElementById('host').value.trim();
+    const port = parseInt(document.getElementById('port').value, 10);
+    const token = document.getElementById('token').value.trim();
+
+    pusher = new Pusher(key, {
+      cluster: 'mt1',
+      wsHost: host, wsPort: port, wssPort: port,
+      forceTLS: false, enabledTransports: ['ws'],
+      channelAuthorization: {
+        endpoint: '/api/broadcasting/auth',
+        transport: 'ajax',
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+      },
+    });
+
+    pusher.connection.bind('state_change', (s) => { stateEl.textContent = 'Koneksi: ' + s.current; log('koneksi ' + s.previous + ' -> ' + s.current); });
+    pusher.connection.bind('error', (e) => log('error koneksi: ' + JSON.stringify(e)));
+
+    const ch = pusher.subscribe('private-staff');
+    ch.bind('pusher:subscription_succeeded', () => log('BERHASIL mengikuti private-staff'));
+    ch.bind('pusher:subscription_error', (e) => log('GAGAL mengikuti channel: ' + JSON.stringify(e)));
+    ch.bind('notification.created', (data) => log('NOTIFIKASI: ' + JSON.stringify(data)));
+  };
+</script>
+</body>
+</html>
