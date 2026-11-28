@@ -24,4 +24,16 @@ enum FoodOrderStatus: string
             self::Expired => 'Kedaluwarsa',
         };
     }
+
+    /** Warna badge di dashboard admin. */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::AwaitingPayment => 'warn',
+            self::Paid, self::Processing => 'info',
+            self::Ready, self::Completed => 'ok',
+            self::Cancelled => 'bad',
+            self::Expired => 'neutral',
+        };
+    }
 }

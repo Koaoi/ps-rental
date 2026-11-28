@@ -267,3 +267,22 @@ th.num .th-sort { flex-direction: row-reverse; }
 .rules strong { color: var(--text); }
 .page-head .small { margin-bottom: 4px; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } .balance { text-align: left; } }
+
+/* ---------- Langkah 3.4: produk, foto, pesanan ---------- */
+.thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: var(--surface-2); border: 1px solid var(--border); }
+.thumb-empty { display: grid; place-items: center; font-weight: 700; color: var(--muted); font-size: 13px; text-align: center; }
+.thumb-lg { width: 112px; height: 112px; border-radius: 12px; flex: none; }
+.photo-box { display: flex; gap: 14px; align-items: center; }
+button.badge { border: 0; cursor: pointer; font-family: inherit; }
+button.badge:hover { filter: brightness(.95); }
+.textarea { resize: vertical; min-height: 72px; }
+.toolbar-date { width: auto; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+.items-table th, .items-table td { padding: 8px 6px; }
+.total-row td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+.timeline { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.timeline li { padding-left: 12px; border-left: 2px solid var(--border); }
+.tl-title { font-weight: 600; }
+.tl-meta { color: var(--muted); font-size: 12px; }
+.action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } .photo-box { flex-direction: column; align-items: flex-start; } }
