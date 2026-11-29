@@ -286,3 +286,10 @@ button.badge:hover { filter: brightness(.95); }
 .tl-meta { color: var(--muted); font-size: 12px; }
 .action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 760px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } .photo-box { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- Langkah 3.5: filter tanggal, catatan ---------- */
+.date-range { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.date-range .input { width: auto; }
+.pre-wrap { white-space: pre-wrap; word-break: break-word; }
+.note-box { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); display: grid; gap: 4px; }
+.section-title { margin: 16px 0 6px; }

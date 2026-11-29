@@ -35,6 +35,7 @@ class ActivityLabels
         'payment.qris_charge_failed' => 'Pembuatan QRIS gagal',
         'payment.needs_review' => 'Pembayaran perlu ditinjau',
         'payment.amount_mismatch' => 'Nominal pembayaran tidak cocok',
+        'payment.review_resolved' => 'Peninjauan pembayaran selesai',
         'member.registered' => 'Member terdaftar',
         'member.updated' => 'Data member diubah',
         'points.earned' => 'Poin diberikan',
@@ -85,7 +86,7 @@ class ActivityLabels
 
         foreach (['total', 'amount'] as $key) {
             if (isset($p[$key]) && is_numeric($p[$key])) {
-                $parts[] = Format::rupiah($p[$key]);
+                $parts[] = Format::rupiah((float) $p[$key]);
                 break;
             }
         }

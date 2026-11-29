@@ -5,6 +5,7 @@ use App\Http\Controllers\Guest\ComplaintController as GuestComplaintController;
 use App\Http\Controllers\Guest\FoodController as GuestFoodController;
 use App\Http\Controllers\Guest\MemberController as GuestMemberController;
 use App\Http\Controllers\Guest\StationController as GuestStationController;
+use App\Livewire\Admin\Complaints\Index as ComplaintsIndex;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Employees\Index as EmployeesIndex;
 use App\Livewire\Admin\FoodCategories\Index as FoodCategoriesIndex;
@@ -13,8 +14,10 @@ use App\Livewire\Admin\LoyaltySettings\Index as LoyaltySettingsIndex;
 use App\Livewire\Admin\Members\Index as MembersIndex;
 use App\Livewire\Admin\Members\Show as MembersShow;
 use App\Livewire\Admin\Orders\Index as OrdersIndex;
+use App\Livewire\Admin\Payments\Index as PaymentsIndex;
 use App\Livewire\Admin\PlaystationTypes\Index as PlaystationTypesIndex;
 use App\Livewire\Admin\RentalPricing\Index as RentalPricingIndex;
+use App\Livewire\Admin\RentalTransactions\Index as RentalTransactionsIndex;
 use App\Livewire\Admin\Rewards\Index as RewardsIndex;
 use App\Livewire\Admin\Stations\Index as StationsIndex;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +48,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('food-categories', FoodCategoriesIndex::class)->name('food-categories');
         Route::get('food-products', FoodProductsIndex::class)->name('food-products');
         Route::get('orders', OrdersIndex::class)->name('orders');
+
+        Route::get('rental-transactions', RentalTransactionsIndex::class)->name('rental-transactions');
+        Route::get('payments', PaymentsIndex::class)->name('payments');
+        Route::get('complaints', ComplaintsIndex::class)->name('complaints');
     });
 });
 

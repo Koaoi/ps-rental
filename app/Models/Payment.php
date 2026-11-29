@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Payment extends Model
@@ -29,6 +30,7 @@ class Payment extends Model
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
             'last_checked_at' => 'datetime',
+            'reviewed_at' => 'datetime',
             'needs_review' => 'boolean',
         ];
     }
@@ -36,5 +38,10 @@ class Payment extends Model
     public function payable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 }

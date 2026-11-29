@@ -16,4 +16,13 @@ enum ComplaintStatus: string
             self::Resolved => 'Selesai',
         };
     }
+
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Pending => 'warn',
+            self::Processing => 'info',
+            self::Resolved => 'ok',
+        };
+    }
 }
