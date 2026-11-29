@@ -2,16 +2,16 @@
 
 namespace App\Enums;
 
-enum PaymentMethod: string
+enum SessionEndReason: string
 {
-    case Cash = 'cash';
-    case Qris = 'qris';
+    case Expired = 'expired';
+    case Manual = 'manual';
 
     public function label(): string
     {
         return match ($this) {
-            self::Cash => 'Tunai',
-            self::Qris => 'QRIS',
+            self::Expired => 'Waktu habis',
+            self::Manual => 'Diakhiri kasir',
         };
     }
 }

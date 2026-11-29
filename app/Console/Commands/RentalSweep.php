@@ -8,6 +8,7 @@ use App\Services\PaymentService;
 use App\Services\RentalService;
 use App\Services\SessionService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class RentalSweep extends Command
 {
@@ -22,6 +23,9 @@ class RentalSweep extends Command
         FoodOrderService $foods,
         NotificationService $notifier,
     ): int {
+        // Detak untuk halaman Pengaturan Sistem: terlihat bila scheduler berhenti.
+        Cache::forever('rental_sweep_last', now()->getTimestamp());
+
         $closed = $sessions->closeExpired();
         // Rekonsiliasi lebih dulu agar pembayaran yang sudah masuk tidak ikut dikedaluwarsakan.
         $checked = $payments->reconcilePending();

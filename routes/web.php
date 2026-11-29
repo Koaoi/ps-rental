@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Guest\ComplaintController as GuestComplaintController;
 use App\Http\Controllers\Guest\FoodController as GuestFoodController;
 use App\Http\Controllers\Guest\MemberController as GuestMemberController;
@@ -18,7 +19,9 @@ use App\Livewire\Admin\Payments\Index as PaymentsIndex;
 use App\Livewire\Admin\PlaystationTypes\Index as PlaystationTypesIndex;
 use App\Livewire\Admin\RentalPricing\Index as RentalPricingIndex;
 use App\Livewire\Admin\RentalTransactions\Index as RentalTransactionsIndex;
+use App\Livewire\Admin\Reports\Index as ReportsIndex;
 use App\Livewire\Admin\Rewards\Index as RewardsIndex;
+use App\Livewire\Admin\Settings\Index as SettingsIndex;
 use App\Livewire\Admin\Stations\Index as StationsIndex;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +55,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('rental-transactions', RentalTransactionsIndex::class)->name('rental-transactions');
         Route::get('payments', PaymentsIndex::class)->name('payments');
         Route::get('complaints', ComplaintsIndex::class)->name('complaints');
+
+        Route::get('reports', ReportsIndex::class)->name('reports');
+        Route::get('reports/export/{kind}', ReportExportController::class)
+            ->middleware('throttle:admin-export')->name('reports.export');
+        Route::get('settings', SettingsIndex::class)->name('settings');
     });
 });
 
